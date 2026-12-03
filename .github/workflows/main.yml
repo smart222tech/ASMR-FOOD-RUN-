@@ -45,3 +45,5 @@ jobs:
           path: build/Android/**/*.apk
           if-no-files-found: error
           retention-days: 14
+
+# Re-run Android build after Unity license secret setup.
