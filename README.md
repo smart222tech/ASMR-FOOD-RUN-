@@ -1,32 +1,25 @@
 # ASMR FOOD RUN
 
-A mobile 3D food-runner prototype based on the open-source MobControl-Clone Unity project.
+Active development is moving to **Godot 4** in the `godot-rebuild` branch. The previous Unity project remains in the repository as a preserved source archive; it is no longer the active build target.
 
-## Current foundation
+## Active project
 
-The original project contains two sample gameplay scenes and a basic crowd-runner loop. This fork is being adapted into a food-themed runner.
+The Godot project is in the `Godot/` directory.
 
-New prototype scripts added in the Unity Assets/Scripts folder:
+- Portrait mobile runner prototype (540×960).
+- Touch drag and keyboard movement.
+- Burger and salad pickups with score.
+- Obstacles and lives.
+- Android APK export preset and GitHub Actions workflow.
 
-- FoodRunManager.cs — run-wide food score and crowd count, optional TextMeshPro labels, and events for UI and visual systems.
-- FoodCollectible.cs — trigger-based food pickups with score values, optional pickup sound, and optional particle effect.
-- FoodGate.cs — one-shot Add, Multiply, and Subtract gates for the crowd count.
+## Build status
 
-## Unity project
+The Godot gameplay is an early prototype. Its character and food visuals are currently procedural placeholders. Final character art, polished animations, audio/ASMR effects, menus, level progression, and device testing are still required before release.
 
-The checked-in ProjectVersion.txt specifies Unity 2021.3.22f1. Open the project with that editor version first to avoid an unnecessary version migration.
+## Android build
 
-## Scene setup (manual Unity Editor step)
+The `Godot Android APK` workflow is configured to export a debug APK and upload it as a GitHub Actions artifact. It uses Godot export templates and Android build tools; it does not use a Unity license.
 
-1. Add one empty GameObject named FoodRunManager to the gameplay scene and attach FoodRunManager.cs.
-2. Optionally connect TextMeshPro labels for crowd count and food score.
-3. Give each food pickup a Collider with Is Trigger enabled and attach FoodCollectible.cs. Assign its score and optional sound/effect.
-4. Give each gate a Collider with Is Trigger enabled and attach FoodGate.cs. Select Add, Multiply, or Subtract and set its amount.
-5. Ensure the runner that collects food and activates gates uses the Player tag.
-6. Test the scene in Unity Editor before making an Android build.
+## Legacy Unity source
 
-These scripts provide the first gameplay foundation; they are not yet wired into the existing scenes or prefabs. Visual food models, character art, ASMR eating animations, level progression, and Android build configuration remain follow-up work.
-
-## Original project assets
-
-The fork retains the original project's assets and MIT license. Check individual third-party asset terms before redistribution.
+The original Unity project is retained under `MobControl Clone/` for reference only. Do not use the Unity workflow as the active ASMR FOOD RUN build.
