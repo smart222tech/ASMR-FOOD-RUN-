@@ -73,6 +73,9 @@ func _input(event: InputEvent) -> void:
 		target_x = clampf(event.position.x, ROAD_LEFT + 34.0, ROAD_RIGHT - 34.0)
 
 func _process(delta: float) -> void:
+	if lives <= 0:
+		queue_redraw()
+		return
 	elapsed += delta
 	road_offset = fmod(road_offset + ITEM_SPEED * delta, 120.0)
 
@@ -136,7 +139,10 @@ func _on_restart_input(event: InputEvent) -> void:
 func _restart() -> void:
 	score = 0
 	lives = 3
+	spawn_clock = 0.0
 	items.clear()
+	if is_instance_valid(hint_label):
+		hint_label.text = "DRAG LEFT OR RIGHT TO COLLECT FOOD"
 	player_x = VIEW_W * 0.5
 	target_x = player_x
 	_update_hud()
