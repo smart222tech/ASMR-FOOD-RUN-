@@ -1,33 +1,32 @@
-# MobControl Clone
-This is my first assigmnet for JuniorFactory incubation program.
-This project is a Clone of MobControl  game you can acces to the orginal game from teese links.
+# ASMR FOOD RUN
 
-📱 Google Play: https://play.google.com/store/apps/details?id=com.vincentb.MobControl&hl=tr&gl=US
+A mobile 3D food-runner prototype based on the open-source MobControl-Clone Unity project.
 
-🍎 App Store: https://apps.apple.com/us/app/mob-control/id1562817072
+## Current foundation
 
-There is a 2 example levels in the project.
+The original project contains two sample gameplay scenes and a basic crowd-runner loop. This fork is being adapted into a food-themed runner.
 
-## Unity Version
-- 2022.3.22f1
+New prototype scripts added in the Unity Assets/Scripts folder:
 
+- FoodRunManager.cs — run-wide food score and crowd count, optional TextMeshPro labels, and events for UI and visual systems.
+- FoodCollectible.cs — trigger-based food pickups with score values, optional pickup sound, and optional particle effect.
+- FoodGate.cs — one-shot Add, Multiply, and Subtract gates for the crowd count.
 
-## Preview
+## Unity project
 
-<p align="center" >
-  <img src="MobControl Clone/Assets/Media/SS1.png" width="250" >
-  <img src="MobControl Clone/Assets/Media/SS2.png" width="250" >
-  <img src="MobControl Clone/Assets/Media/SS3.png" width="250" >
-</p>
-<p align="center">
-  <img src="MobControl Clone/Assets/Media/Lvl1.gif" width="375">
-  <img src="MobControl Clone/Assets/Media/Lvl2.gif" width="375">
-</p>
+The checked-in ProjectVersion.txt specifies Unity 2021.3.22f1. Open the project with that editor version first to avoid an unnecessary version migration.
 
-[For More Gameplay](https://drive.google.com/drive/u/0/folders/1ESJO5skms8NKmbM_Y-t4btnb_Qev7Jrl)
-## Assets
-Hyper Casual Charcter= [CoffeeShop Starter Pack](https://sketchfab.com/3d-models/hyper-casual-charcter-9990bda2c5a240c28ef0687d94d22c5d).
+## Scene setup (manual Unity Editor step)
 
-DoTwen = [DOTween (HOTween v2)](https://assetstore.unity.com/packages/tools/animation/dotween-hotween-v2-27676).
+1. Add one empty GameObject named FoodRunManager to the gameplay scene and attach FoodRunManager.cs.
+2. Optionally connect TextMeshPro labels for crowd count and food score.
+3. Give each food pickup a Collider with Is Trigger enabled and attach FoodCollectible.cs. Assign its score and optional sound/effect.
+4. Give each gate a Collider with Is Trigger enabled and attach FoodGate.cs. Select Add, Multiply, or Subtract and set its amount.
+5. Ensure the runner that collects food and activates gates uses the Player tag.
+6. Test the scene in Unity Editor before making an Android build.
 
-Other assets crated by me.
+These scripts provide the first gameplay foundation; they are not yet wired into the existing scenes or prefabs. Visual food models, character art, ASMR eating animations, level progression, and Android build configuration remain follow-up work.
+
+## Original project assets
+
+The fork retains the original project's assets and MIT license. Check individual third-party asset terms before redistribution.
