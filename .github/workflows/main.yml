@@ -35,7 +35,6 @@ jobs:
           targetPlatform: Android
           buildsPath: build
           buildName: ASMR-FOOD-RUN
-          androidAppBundle: false
           allowDirtyBuild: true
 
       - name: Upload APK
