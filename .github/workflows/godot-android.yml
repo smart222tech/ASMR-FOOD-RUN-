@@ -42,6 +42,7 @@ jobs:
           use_preset_export_path: true
           export_debug: true
           cache: true
+          verbose: true
           presets_to_export: Android
 
       - name: Upload APK
