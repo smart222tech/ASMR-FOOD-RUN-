@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - godot-rebuild
+      - feature/asmr-food-run-godot-foundation
     paths:
       - "Godot/**"
       - ".github/workflows/godot-android.yml"
