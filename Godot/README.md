@@ -7,6 +7,8 @@ This is a new Godot 4 project in a separate folder. The original Unity project i
 - Touch and mouse drag controls, plus keyboard left/right.
 - Food pickups (burger and salad) increase score.
 - Obstacles reduce lives.
+- Timed bonus gates grant +10, +25 or ×2 score when collected.
+- The run gets faster over time; level indicator and locally saved high score are displayed.
 - The player, food and track are currently drawn with procedural shapes so the prototype does not depend on Unity assets.
 
 ## Next implementation stages
