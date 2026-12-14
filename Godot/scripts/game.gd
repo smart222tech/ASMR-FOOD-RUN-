@@ -7,6 +7,7 @@ const ROAD_LEFT := 54.0
 const ROAD_RIGHT := 486.0
 const PLAYER_SPEED := 900.0
 const ITEM_SPEED := 390.0
+const GATE_INTERVAL := 7.5
 
 var player_x := VIEW_W * 0.5
 var target_x := VIEW_W * 0.5
@@ -14,14 +15,18 @@ var score := 0
 var lives := 3
 var elapsed := 0.0
 var spawn_clock := 0.0
+var gate_clock := 0.0
+var high_score := 0
 var road_offset := 0.0
 var dragging := false
 var items: Array[Dictionary] = []
 var score_label: Label
 var hint_label: Label
 var lives_label: Label
+var level_label: Label
 
 func _ready() -> void:
+	_load_progress()
 	_build_hud()
 	_update_hud()
 	queue_redraw()
@@ -87,18 +92,29 @@ func _process(delta: float) -> void:
 	player_x = move_toward(player_x, target_x, PLAYER_SPEED * delta)
 
 	spawn_clock += delta
+	gate_clock += delta
 	if spawn_clock >= 0.82:
 		spawn_clock = 0.0
 		_spawn_item()
+	if gate_clock >= GATE_INTERVAL:
+		gate_clock = 0.0
+		_spawn_gate()
 
+	var current_item_speed := ITEM_SPEED + minf(elapsed * 7.0, 260.0)
 	for i in range(items.size() - 1, -1, -1):
 		var item := items[i]
-		item.y += ITEM_SPEED * delta
+		item.y += current_item_speed * delta
 		if absf(item.x - player_x) < 54.0 and absf(item.y - PLAYER_Y) < 58.0:
-			if item.kind == "food":
-				score += 10
-			else:
-				lives -= 1
+			match item.kind:
+				"food":
+					score += 10
+				"gate":
+					if item.gate_effect == "double":
+						score = maxi(score * 2, score + 10)
+					else:
+						score += int(item.gate_value)
+				"obstacle":
+					lives -= 1
 			items.remove_at(i)
 			_update_hud()
 			continue
@@ -108,6 +124,18 @@ func _process(delta: float) -> void:
 			items[i] = item
 
 	queue_redraw()
+
+func _spawn_gate() -> void:
+	var lane_x := [145.0, 270.0, 395.0]
+	var effect := "double" if randf() < 0.35 else "bonus"
+	var bonus := 25 if randf() < 0.5 else 10
+	items.append({
+		"x": lane_x[randi_range(0, 2)],
+		"y": -90.0,
+		"kind": "gate",
+		"gate_effect": effect,
+		"gate_value": bonus
+	})
 
 func _spawn_item() -> void:
 	var lane := randi_range(0, 2)
@@ -125,6 +153,11 @@ func _update_hud() -> void:
 		score_label.text = "SCORE  %d" % score
 	if is_instance_valid(lives_label):
 		lives_label.text = "❤️  %d" % lives
+	if is_instance_valid(level_label):
+		level_label.text = "LEVEL  %d     BEST  %d" % [1 + int(elapsed / 20.0), high_score]
+	if score > high_score:
+		high_score = score
+		_save_progress()
 	if lives <= 0 and is_instance_valid(hint_label):
 		hint_label.text = "RUN OVER  •  TAP TO KEEP PLAYING"
 		if not hint_label.gui_input.is_connected(_on_restart_input):
@@ -140,6 +173,8 @@ func _restart() -> void:
 	score = 0
 	lives = 3
 	spawn_clock = 0.0
+	gate_clock = 0.0
+	elapsed = 0.0
 	items.clear()
 	if is_instance_valid(hint_label):
 		hint_label.text = "DRAG LEFT OR RIGHT TO COLLECT FOOD"
@@ -169,6 +204,8 @@ func _draw() -> void:
 		var p := Vector2(item.x, item.y)
 		if item.kind == "obstacle":
 			_draw_obstacle(p)
+		elif item.kind == "gate":
+			_draw_gate(p, item)
 		elif item.food_type == 0:
 			_draw_burger(p)
 		else:
@@ -191,6 +228,14 @@ func _draw_salad(p: Vector2) -> void:
 	draw_circle(p + Vector2(8, -13), 13, Color("#a5d86b"))
 	draw_circle(p + Vector2(3, 2), 8, Color("#e95c58"))
 	draw_circle(p + Vector2(17, 0), 6, Color("#f6d05a"))
+
+func _draw_gate(p: Vector2, item: Dictionary) -> void:
+	var is_double := item.gate_effect == "double"
+	var gate_color := Color("#9b75e8") if is_double else Color("#f0a83d")
+	draw_rect(Rect2(p.x - 43, p.y - 28, 86, 56), gate_color, true)
+	draw_rect(Rect2(p.x - 37, p.y - 22, 74, 44), Color("#fff4d6"), false, 4.0)
+	var gate_text := "×2" if is_double else "+%d" % int(item.gate_value)
+	draw_string(ThemeDB.fallback_font, p + Vector2(-25, 9), gate_text, HORIZONTAL_ALIGNMENT_CENTER, 50, 25, Color("#49324d"))
 
 func _draw_obstacle(p: Vector2) -> void:
 	draw_circle(p + Vector2(0, 10), 28, Color(0, 0, 0, 0.2))
@@ -219,3 +264,13 @@ func draw_ellipse(center: Vector2, radius: Vector2, color: Color) -> void:
 		var angle := TAU * float(i) / 24.0
 		points.append(center + Vector2(cos(angle) * radius.x, sin(angle) * radius.y))
 	draw_colored_polygon(points, color)
+
+func _load_progress() -> void:
+	var config := ConfigFile.new()
+	if config.load("user://asmr_food_run.cfg") == OK:
+		high_score = int(config.get_value("progress", "high_score", 0))
+
+func _save_progress() -> void:
+	var config := ConfigFile.new()
+	config.set_value("progress", "high_score", high_score)
+	config.save("user://asmr_food_run.cfg")
