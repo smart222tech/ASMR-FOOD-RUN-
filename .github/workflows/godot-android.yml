@@ -6,6 +6,7 @@ on:
     branches:
       - godot-rebuild
       - feature/asmr-food-run-godot-foundation
+      - feature/asmr-food-run-gameplay-v1
     paths:
       - "Godot/**"
       - ".github/workflows/godot-android.yml"
