@@ -1,0 +1,8 @@
+import * as THREE from "three";
+export class Effects{
+ constructor(scene){this.scene=scene;this.particles=[];this.labels=[];}
+ burst(position,color=0xffffff,count=10){for(let i=0;i<count;i++){const mesh=new THREE.Mesh(new THREE.SphereGeometry(.045,6,6),new THREE.MeshBasicMaterial({color}));mesh.position.copy(position);this.scene.add(mesh);this.particles.push({mesh,life:.45+Math.random()*.35,v:new THREE.Vector3((Math.random()-.5)*5,Math.random()*4,(Math.random()-.5)*3)});}}
+ popup(camera,position,text,color="#fff"){const el=document.createElement("div");el.className="float-text";el.textContent=text;el.style.color=color;document.querySelector("#fx")?.append(el);this.labels.push({el,life:1});}
+ update(dt){this.particles=this.particles.filter(p=>{p.life-=dt;p.v.y-=8*dt;p.mesh.position.addScaledVector(p.v,dt);p.mesh.scale.setScalar(Math.max(.01,p.life));if(p.life<=0){this.scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();return false;}return true;});this.labels=this.labels.filter(x=>{x.life-=dt;x.el.style.opacity=String(Math.max(0,x.life));x.el.style.transform=`translate(-50%,${(1-x.life)*-42}px) scale(${1+(1-x.life)*.2})`;if(x.life<=0){x.el.remove();return false;}return true;});}
+ clear(){for(const p of this.particles){this.scene.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();}this.particles=[];this.labels.forEach(x=>x.el.remove());this.labels=[];}
+}
