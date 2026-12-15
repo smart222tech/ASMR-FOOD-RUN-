@@ -48,6 +48,12 @@ func _build_hud() -> void:
 	lives_label.add_theme_color_override("font_color", Color("#ffdf9a"))
 	hud.add_child(lives_label)
 
+	level_label = Label.new()
+	level_label.position = Vector2(24, 108)
+	level_label.add_theme_font_size_override("font_size", 22)
+	level_label.add_theme_color_override("font_color", Color("#fff8df"))
+	hud.add_child(level_label)
+
 	hint_label = Label.new()
 	hint_label.anchor_left = 0.0
 	hint_label.anchor_right = 1.0
@@ -230,7 +236,7 @@ func _draw_salad(p: Vector2) -> void:
 	draw_circle(p + Vector2(17, 0), 6, Color("#f6d05a"))
 
 func _draw_gate(p: Vector2, item: Dictionary) -> void:
-	var is_double := item.gate_effect == "double"
+	var is_double: bool = str(item.get("gate_effect", "")) == "double"
 	var gate_color := Color("#9b75e8") if is_double else Color("#f0a83d")
 	draw_rect(Rect2(p.x - 43, p.y - 28, 86, 56), gate_color, true)
 	draw_rect(Rect2(p.x - 37, p.y - 22, 74, 44), Color("#fff4d6"), false, 4.0)
