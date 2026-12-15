@@ -51,6 +51,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ASMR-FOOD-RUN-Godot-Android-APK
-          path: Godot/build/*.apk
+          path: Godot/build/**/*.apk
           if-no-files-found: error
           retention-days: 14
