@@ -572,24 +572,33 @@ export class Game {
   }
 
   spawnProp(D) {
-    const side = Math.random() < 0.5 ? -1 : 1;
-    const root = new THREE.Group();
-    root.position.x = side * rnd(5.4, 9);
-    if (Math.random() < 0.5) {
-      const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.2, 8), std(0xffffff));
-      stick.position.y = 1.1;
-      const top = new THREE.Mesh(new THREE.SphereGeometry(0.55, 18, 12), std(pick(PROP_COLORS)));
-      top.position.y = 2.5;
-      root.add(stick, top);
-    } else {
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 1.2, 8), std(0x8d5524));
-      trunk.position.y = 0.6;
-      const crown = new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.6, 12), std(pick(PROP_COLORS)));
-      crown.position.y = 2.3;
-      root.add(trunk, crown);
+    const theme=this.level.theme;
+    const side=Math.random()<.5?-1:1;
+    const root=new THREE.Group();
+    root.position.x=side*rnd(5.4,9);
+    if(theme==='beach'){
+      const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,2.4,9),std(0x9b6338));trunk.position.y=1.2;trunk.rotation.z=side*.16;
+      const leaves=new THREE.Group();leaves.position.y=2.35;
+      for(let i=0;i<6;i++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.22,1.65,7),std(i%2?0x24a879:0x42c98b));leaf.rotation.z=(i/6)*Math.PI*2;leaf.rotation.x=Math.PI/2;leaf.position.set(Math.sin(i/6*Math.PI*2)*.55,.18,Math.cos(i/6*Math.PI*2)*.55);leaves.add(leaf);}
+      root.add(trunk,leaves);
+    }else if(theme==='dessert'){
+      const stick=new THREE.Mesh(new THREE.CylinderGeometry(.18,.22,1.5,10),std(0xf4a6d7));stick.position.y=.75;
+      const candy=new THREE.Mesh(new THREE.SphereGeometry(.85,18,14),std(pick([0xff72b6,0xb28cff,0xffd166,0x7bdff2])));candy.position.y=1.85;root.add(stick,candy);
+      const icing=new THREE.Mesh(new THREE.TorusGeometry(.58,.12,8,24),std(0xffffff));icing.position.y=2.0;root.add(icing);
+    }else if(theme==='garden'){
+      const stem=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,1.8,8),std(0x328c4a));stem.position.y=.9;
+      const flower=new THREE.Group();flower.position.y=2;
+      for(let i=0;i<6;i++){const petal=new THREE.Mesh(new THREE.SphereGeometry(.28,12,8),std(pick([0xff77aa,0xffd166,0xb28cff])));petal.position.set(Math.cos(i*Math.PI/3)*.42,0,Math.sin(i*Math.PI/3)*.42);flower.add(petal);}
+      flower.add(new THREE.Mesh(new THREE.SphereGeometry(.22,12,8),std(0xffc93c)));root.add(stem,flower);
+    }else if(theme==='bbq'){
+      const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,1.45,16),std(0x9a4f32));barrel.position.y=.75;root.add(barrel);
+      const lid=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,.16,16),std(0x39343a));lid.position.y=1.52;root.add(lid);
+      const glow=new THREE.Mesh(new THREE.SphereGeometry(.18,12,8),std(0xff9b35,{emissive:0xff4d00,emissiveIntensity:.7}));glow.position.set(0,.35,.55);root.add(glow);
+    }else{
+      const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.15,.2,1.2,8),std(0x8d5524));trunk.position.y=.6;
+      const crown=new THREE.Mesh(new THREE.ConeGeometry(.9,2.6,12),std(theme==='burger'?pick(PROP_COLORS):0x8d70d8));crown.position.y=2.3;root.add(trunk,crown);
     }
-    this.scene.add(root);
-    this.props.push({ D, root });
+    this.scene.add(root);this.props.push({D,root});
   }
 
   // ---------- Collisions and gameplay ----------
