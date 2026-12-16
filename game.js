@@ -915,7 +915,9 @@ export class Game {
     this.emitHud();
   }
 
-  setLanguage(lang){this.lang=['ru','de','en'].includes(lang)?lang:'en';}\n\n  pause() { if (this.state === 'running') this.state = 'paused'; }
+  setLanguage(lang){this.lang=['ru','de','en'].includes(lang)?lang:'en';}
+
+  pause() { if (this.state === 'running') this.state = 'paused'; }
   resume() { if (this.state === 'paused') this.state = 'running'; }
   stop() { this.state = 'idle'; }
 
