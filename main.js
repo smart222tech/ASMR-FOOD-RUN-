@@ -25,7 +25,7 @@ function updateHud(d) {
   $('#hud-score').textContent = '⭐ ' + d.score;
   $('#hud-coins').textContent = '🪙 ' + d.coins;
   $('#hud-lives').textContent = '❤️'.repeat(d.lives) + '🖤'.repeat(3 - d.lives);
-  $('#hud-stack').textContent = `Stapel: ${d.stack} / 14`;
+  $('#hud-stack').textContent = `🍔 Burger-Stack: ${d.stack} / 22`;
 }
 
 function renderMenuCoins() {
@@ -86,7 +86,7 @@ function showResult(r) {
   $('#res-score').textContent = r.score;
   $('#res-coins').textContent = `+${r.reward} 🪙`;
   $('#res-stats').textContent =
-    `Zutaten: ${r.count} · Sorten: ${r.unique} · Münzen: ${r.coins}` +
+    `🍔 Zutaten: ${r.count} · Sorten: ${r.unique} · Münzen: ${r.coins}` +
     (r.bonus ? ` · Erstbonus +${r.bonus}` : '');
   const hasNext = r.won && LEVELS.some((l) => l.id === r.levelId + 1);
   $('#btn-next').classList.toggle('hidden', !hasNext);
