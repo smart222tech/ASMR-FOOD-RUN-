@@ -104,7 +104,8 @@ function showResult(r) {
     `🍔 Zutaten: ${r.count} · Sorten: ${r.unique} · Münzen: ${r.coins}` +
     (r.bonus ? ` · Erstbonus +${r.bonus}` : '');
   const hasNext = r.won && LEVELS.some((l) => l.id === r.levelId + 1);
-  $('#btn-next').textContent=tr('next')+' ▶';\n  $('#btn-next').classList.toggle('hidden', !hasNext);
+  $('#btn-next').textContent=tr('next')+' ▶';
+  $('#btn-next').classList.toggle('hidden', !hasNext);
   show('result');
 }
 
