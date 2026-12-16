@@ -23,6 +23,10 @@ function show(name) {
   for (const s of SCREENS) $('#screen-' + s).classList.toggle('active', s === name);
 }
 
+const settingsPanel=$('#screen-settings .panel');
+$('#tg-music').insertAdjacentHTML('afterend','<label class="toggle">Музыкальное настроение <select id="music-style"><option value="happy">😊 Весёлая</option><option value="calm">🌿 Спокойная</option><option value="sad">🌧️ Меланхоличная</option></select></label><label class="toggle">Язык <select id="language-select"><option value="ru">Русский</option><option value="de">Deutsch</option><option value="en">English</option></select></label>');
+const liveMusic=document.createElement('button');liveMusic.id='btn-music-live';liveMusic.className='music-live';liveMusic.type='button';liveMusic.textContent='♫';liveMusic.setAttribute('aria-label','Music on/off');document.body.append(liveMusic);
+
 const game = new Game($('#game'), {
   onHud: updateHud,
   onEnd: finishRun,
@@ -126,7 +130,7 @@ function renderLevels() {
 }
 
 function renderChars() {
-  if(!$('#character-preview')){$('#char-list').insertAdjacentHTML('beforebegin',${JSON.stringify(htmlInsert)});}
+  if(!$('#character-preview')){$('#char-list').insertAdjacentHTML('beforebegin','<div class="character-showcase"><canvas id="character-preview"></canvas><div id="character-preview-name">Mia</div></div>');}
   $('#chars-coins').textContent = state.coins;
   $('#character-preview-name').textContent = state.selectedChar || CHARACTERS[0].name;
   showPreview(CHARACTERS.find(c=>c.id===state.selectedChar)||CHARACTERS[0]);
@@ -168,7 +172,6 @@ function renderChars() {
 function renderSettings() {
   $('#tg-sfx').checked = state.sfx;
   $('#tg-music').checked = state.music;
-  if(!$('#music-style'))$('#tg-music').insertAdjacentHTML('afterend','<select id="music-style"><option value="happy">😊 Весёлая</option><option value="calm">🌿 Спокойная</option><option value="sad">🌧️ Меланхоличная</option></select><label class="toggle">Язык <select id="language-select"><option value="ru">Русский</option><option value="de">Deutsch</option><option value="en">English</option></select></label>');
   $('#music-style').value=state.musicStyle;
   $('#language-select').value=state.lang||'en';
 }
