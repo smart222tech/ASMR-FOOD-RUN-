@@ -101,8 +101,8 @@ function showResult(r) {
   $('#res-score').textContent = r.score;
   $('#res-coins').textContent = `+${r.reward} 🪙`;
   $('#res-stats').textContent =
-    `🍔 Zutaten: ${r.count} · Sorten: ${r.unique} · Münzen: ${r.coins}` +
-    (r.bonus ? ` · Erstbonus +${r.bonus}` : '');
+    `🍔 ${tr('ingredients')}: ${r.count} · ${tr('varieties')}: ${r.unique} · ${tr('coins')}: ${r.coins}` +
+    (r.bonus ? ` · ${tr('firstBonus')} +${r.bonus}` : '');
   const hasNext = r.won && LEVELS.some((l) => l.id === r.levelId + 1);
   $('#btn-next').textContent=tr('next')+' ▶';
   $('#btn-next').classList.toggle('hidden', !hasNext);
