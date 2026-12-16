@@ -108,7 +108,9 @@ function showResult(r) {
   show('result');
 }
 
-function levelName(lv){const ru=['Бургерный бульвар','Сырное побережье','Сладкая дорога','Свежий сад','Беконный мост','Куриный город','Сырное шоссе','Золотой BBQ','Тропический залив','Неоновый район еды','Испытание шефа','Финал Бургер-мира'];const de=['Burger Boulevard','Käseküste','Süße Dessertstraße','Frischer Gartenlauf','Speckbrücke','Hähnchenstadt','Mega-Käse-Autobahn','Goldener BBQ-Lauf','Tropische Burgerbucht','Neon-Food-Viertel','Chef-Herausforderung','Finale der Burgerwelt'];return (state.lang==='ru'?ru:de)[lv.id-1]||lv.name;}\n\nfunction renderLevels() {
+function levelName(lv){const ru=['Бургерный бульвар','Сырное побережье','Сладкая дорога','Свежий сад','Беконный мост','Куриный город','Сырное шоссе','Золотой BBQ','Тропический залив','Неоновый район еды','Испытание шефа','Финал Бургер-мира'];const de=['Burger Boulevard','Käseküste','Süße Dessertstraße','Frischer Gartenlauf','Speckbrücke','Hähnchenstadt','Mega-Käse-Autobahn','Goldener BBQ-Lauf','Tropische Burgerbucht','Neon-Food-Viertel','Chef-Herausforderung','Finale der Burgerwelt'];return (state.lang==='ru'?ru:de)[lv.id-1]||lv.name;}
+
+function renderLevels() {
   const list = $('#level-list');
   list.innerHTML = '';
   LEVELS.forEach((lv, i) => {
