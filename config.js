@@ -38,10 +38,10 @@ export const LEVELS = [
  {id:12,name:"Burger World Finale",theme:"burger",length:650,speed:11.8,gap:[5.8,8.2],track:[0xff70a9,0xffd166],bg:0xa3dfff,ground:0x78c98b,dishName:"Ultimate Burger"}
 ];
 export const CHARACTERS = [
- {id:"mia",name:"Mia",desc:"Ausgewogen und schnell",shirt:0xff72ad,hair:0x6a382b,cost:0,speedMul:1,coinMul:1},
- {id:"chef",name:"Chef Leo",desc:"Sammelt doppelte Münzen",shirt:0x55b9e8,hair:0x3c2924,hat:true,cost:250,speedMul:1,coinMul:2},
- {id:"star",name:"Star Girl",desc:"Extra schnell",shirt:0xb28cff,hair:0x5b326e,cost:400,speedMul:1.12,coinMul:1},
- {id:"rosa",name:"Rosa",desc:"Schnell und stylisch",shirt:0xff477e,hair:0x8a3d24,cost:550,speedMul:1.08,coinMul:1},
- {id:"max",name:"Max",desc:"Sammelt Bonusmünzen",shirt:0x46b5a5,hair:0x30251f,cost:700,speedMul:1,coinMul:3},
- {id:"chefina",name:"Chefina",desc:"Profi-Köchin",shirt:0xffc857,hair:0x4b2d26,hat:true,cost:900,speedMul:1.15,coinMul:2}
+ {id:"mia",name:"Mia",desc:"Sportliche Läuferin",shirt:0xff72ad,hair:0x6a382b,hairStyle:"long",pants:0x43517a,shoes:0xffffff,cost:0,speedMul:1,coinMul:1},
+ {id:"chef",name:"Lina Chef",desc:"Köchin mit Münzbonus",shirt:0x55b9e8,hair:0x3c2924,hairStyle:"bun",pants:0x34495e,shoes:0xffffff,hat:true,cost:250,speedMul:1,coinMul:2},
+ {id:"star",name:"Stella",desc:"Schnell wie ein Stern",shirt:0xb28cff,hair:0x5b326e,hairStyle:"fringe",pants:0x29234a,shoes:0xffd166,cost:400,speedMul:1.12,coinMul:1},
+ {id:"rosa",name:"Rosa",desc:"Stylische Sprinterin",shirt:0xff477e,hair:0x8a3d24,hairStyle:"long",pants:0x8a315c,shoes:0xffffff,cost:550,speedMul:1.08,coinMul:1},
+ {id:"max",name:"Maya",desc:"Sammelt extra viele Münzen",shirt:0x46b5a5,hair:0x30251f,hairStyle:"bun",pants:0x285b58,shoes:0xffd166,cost:700,speedMul:1,coinMul:3},
+ {id:"chefina",name:"Amira",desc:"Profi-Köchin mit Turbo",shirt:0xffc857,hair:0x4b2d26,hairStyle:"fringe",pants:0x5c3c28,shoes:0xffffff,hat:true,cost:900,speedMul:1.15,coinMul:2}
 ];
