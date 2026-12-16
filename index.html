@@ -21,7 +21,7 @@
     <div class="stack-info" id="hud-stack">Stapel: 0 / 22</div><div class="action-controls"><button id="btn-slide" aria-label="Slide">↘</button><button id="btn-jump" aria-label="Jump">⬆</button></div>
   </div>
   <section class="screen active" id="screen-splash">
-    <div class="logo-wrap"><h1 class="logo">ASMR<br><span>FOOD RUN</span></h1><p class="tap">Tippen zum Starten</p></div>
+    <div class="logo-wrap"><h1 class="logo">ASMR<br><span>FOOD RUN</span></h1><p class="tap" id="splash-tap">Tippen zum Starten</p></div>
   </section>
   <section class="screen" id="screen-menu">
     <div class="panel">
@@ -35,7 +35,7 @@
   <section class="screen" id="screen-levels"><div class="panel"><h2>Level wählen</h2><div class="list" id="level-list"></div><button class="btn" data-back>← Zurück</button></div></section>
   <section class="screen" id="screen-chars"><div class="panel"><h2>Charaktere</h2><div class="coins-line">🪙 <span id="chars-coins">0</span></div><div class="list" id="char-list"></div><p class="msg" id="chars-msg"></p><button class="btn" data-back>← Zurück</button></div></section>
   <section class="screen" id="screen-settings"><div class="panel"><h2>Einstellungen</h2><label class="toggle">Soundeffekte <input type="checkbox" id="tg-sfx" /></label><label class="toggle">Musik <input type="checkbox" id="tg-music" /></label><button class="btn" id="btn-reset">Fortschritt zurücksetzen</button><button class="btn" data-back>← Zurück</button></div></section>
-  <section class="screen" id="screen-pause"><div class="panel"><h2>Pause</h2><button class="btn big" id="btn-resume">▶ Weiter</button><button class="btn" id="btn-restart">↻ Neu starten</button><button class="btn" id="btn-quit">⌂ Menü</button></div></section>
+  <section class="screen" id="screen-pause"><div class="panel"><h2 id="pause-title">Pause</h2><button class="btn big" id="btn-resume">▶ Weiter</button><button class="btn" id="btn-restart">↻ Neu starten</button><button class="btn" id="btn-quit">⌂ Menü</button></div></section>
   <section class="screen" id="screen-result"><div class="panel"><h2 id="res-title" class="center"></h2><div class="stars" id="res-stars"></div><div class="dish" id="res-dish"></div><div class="big-num" id="res-score"></div><div class="coins-line" id="res-coins"></div><p class="muted" id="res-stats"></p><button class="btn big" id="btn-next">Nächstes Level ▶</button><div class="row"><button class="btn" id="btn-replay">↻ Nochmal</button><button class="btn" id="btn-result-menu">⌂ Menü</button></div></div></section>
   <script type="module" src="./app.js"></script>
 </body>
