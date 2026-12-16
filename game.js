@@ -454,7 +454,7 @@ export class Game {
     } else if (r < 0.70) {
       this.coinLine(D);
     } else if (r < 0.82) {
-      this.crateRow(D);
+      if(Math.random()<0.45)this.lowBarrier(D);else this.crateRow(D);
     } else {
       this.powerup(D);
     }
