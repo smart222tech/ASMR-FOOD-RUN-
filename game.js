@@ -240,11 +240,25 @@ export class Game {
     this.coins = 0;
     this.score = 0;
     this.lives = 3;
+    this.combo = 0;
+    this.comboTimer = 0;
+    this.power = null;
+    this.powerTimer = 0;
+    this.shield = 0;
+    this.magnet = 0;
+    this.doubleCoins = 0;
     this.invul = 0;
     this.shake = 0;
     this.time = 0;
     this.hudTimer = 0;
     this.camDist = 9;
+    this.combo = 0;
+    this.comboTimer = 0;
+    this.power = null;
+    this.powerTimer = 0;
+    this.shield = 0;
+    this.magnet = 0;
+    this.doubleCoins = 0;
 
     this.resize();
     this.updateCamera(0);
@@ -280,6 +294,13 @@ export class Game {
       this.speed = lvl.speed * (this.char.speedMul || 1) * (1 + 0.35 * prog);
       this.dist += this.speed * dt;
       this.invul = Math.max(0, this.invul - dt);
+      this.comboTimer = Math.max(0, this.comboTimer - dt);
+      if (this.comboTimer <= 0) this.combo = 0;
+      this.powerTimer = Math.max(0, this.powerTimer - dt);
+      if (this.powerTimer <= 0) this.power = null;
+      this.shield = Math.max(0, this.shield - dt);
+      this.magnet = Math.max(0, this.magnet - dt);
+      this.doubleCoins = Math.max(0, this.doubleCoins - dt);
       this.spawnUpTo(this.dist + SPAWN_AHEAD);
       this.checkCollisions();
     }
@@ -412,16 +433,33 @@ export class Game {
 
   spawnPattern(D) {
     const r = Math.random();
-    if (r < 0.1 && D - this.lastGateD > 55) {
+    if (r < 0.12 && D - this.lastGateD > 48) {
       this.gate(D);
       this.lastGateD = D;
-    } else if (r < 0.42) {
+    } else if (r < 0.49) {
       this.foodTrail(D);
-    } else if (r < 0.66) {
+    } else if (r < 0.70) {
       this.coinLine(D);
-    } else {
+    } else if (r < 0.82) {
       this.crateRow(D);
+    } else {
+      this.powerup(D);
     }
+  }
+
+  powerup(D) {
+    const types = ["shield", "magnet", "double", "fever"];
+    const type = pick(types);
+    const colors = { shield:0x42c8ff, magnet:0xff5bbd, double:0xffd447, fever:0x9b70ff };
+    const labels = { shield:"S", magnet:"M", double:"2X", fever:"★" };
+    const o = this.makeObj("powerup", D, LANE_X[Math.floor(Math.random()*3)]);
+    o.powerType = type;
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.52,24,18), std(colors[type], {emissive:colors[type],emissiveIntensity:0.45,metalness:0.25,roughness:0.2}));
+    orb.position.y = 1.05; o.root.add(orb); o.spin = orb;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.68,0.07,8,28),std(0xffffff,{emissive:0xffffff,emissiveIntensity:0.3}));
+    ring.position.y = 1.05; o.root.add(ring);
+    const badge = new THREE.Mesh(new THREE.PlaneGeometry(0.52,0.35),std(0xffffff,{map:labelTexture(labels[type],colors[type])}));
+    badge.position.set(0,1.05,0.54); o.root.add(badge);
   }
 
   makeObj(kind, D, x) {
@@ -566,9 +604,16 @@ export class Game {
           }
           break;
         case 'coin':
-          if (near && Math.abs(z) < 0.9) {
+          if ((near || (this.magnet > 0 && Math.abs(o.x - px) < 5.2)) && Math.abs(z) < (this.magnet > 0 ? 2.4 : 0.9)) {
             o.dead = true;
             this.collectCoin(o);
+          }
+          break;
+        case 'powerup':
+          if (near && Math.abs(z) < 1.0) {
+            o.dead = true;
+            this.activatePower(o.powerType);
+            this.spawnBurst(o.root, 0xffffff, 22);
           }
           break;
         case 'obstacle':
@@ -608,6 +653,14 @@ export class Game {
   }
 
   collectFood(key) {
+    this.combo += 1;
+    this.comboTimer = 2.6;
+    if (this.combo >= 3 && this.combo % 3 === 0) {
+      this.score += 30;
+      this.coins += 5;
+      this.popupPlayer(`🔥 x${this.combo} COMBO! +5 🪙`, '#ff9f1c');
+      sfx.coin();
+    }
     if (this.stack.length >= MAX_STACK) {
       this.score += 5;
       this.popupPlayer('MAX', '#ffd166');
@@ -619,7 +672,7 @@ export class Game {
   }
 
   collectCoin(o) {
-    const amount = Math.round(this.char.coinMul || 1);
+    const amount = Math.round((this.char.coinMul || 1) * (this.doubleCoins > 0 ? 2 : 1));
     this.coins += amount;
     this.score += 5 * amount;
     sfx.coin();
@@ -659,6 +712,15 @@ export class Game {
   }
 
   hit() {
+    if (this.shield > 0) {
+      this.shield = 0;
+      this.invul = 1.2;
+      this.popupPlayer("🛡️ SHIELD SAVED YOU!", "#42c8ff");
+      sfx.gateGood();
+      return;
+    }
+    this.combo = 0;
+    this.comboTimer = 0;
     this.invul = 1.2;
     this.shake = 0.6;
     sfx.hit();
@@ -670,6 +732,23 @@ export class Game {
       this.popupPlayer('−1 ❤️', '#ff6b6b');
       if (this.lives <= 0) this.lose();
     }
+  }
+
+  activatePower(type) {
+    const duration = type === "fever" ? 8 : 10;
+    this.power = type;
+    this.powerTimer = duration;
+    if (type === "shield") this.shield = duration;
+    if (type === "magnet") this.magnet = duration;
+    if (type === "double") this.doubleCoins = duration;
+    if (type === "fever") {
+      this.score += 250;
+      this.coins += 25;
+      this.speed = (this.level.speed || 10) * 1.25;
+    }
+    const names = {shield:"SHIELD ON!",magnet:"COIN MAGNET!",double:"DOUBLE COINS!",fever:"BURGER FEVER! +25 🪙"};
+    this.popupPlayer(names[type], "#ffe066");
+    sfx.gateGood();
   }
 
   applyGate(opt) {
