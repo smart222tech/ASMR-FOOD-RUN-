@@ -18,3 +18,8 @@
 #char-editor input[type=color]{width:34px;height:28px;border:0;background:transparent;padding:0}
 #char-editor .btn{font-size:12px;padding:8px;margin:5px 0}
 @media(max-width:520px){.screen{padding:10px}.panel{padding:16px 13px}.character-layout{grid-template-columns:minmax(0,1fr) 42%;gap:7px}.char-list-scroll{max-height:67dvh}.character-showcase{padding:4px}.character-showcase canvas{width:100%;height:auto}.card{padding:10px 8px;gap:7px}.card-title{font-size:13px}.card-sub{font-size:10px}.tag{font-size:10px}.swatch{width:25px;height:25px}#char-editor label{font-size:10px}#char-editor input:not([type=color]),#char-editor select{width:75px}}
+
+.action-controls{position:fixed;z-index:4;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;gap:12px;pointer-events:auto}
+.action-controls button{width:62px;height:62px;border:3px solid #fff;border-radius:22px;background:linear-gradient(180deg,#ff9ec4,#ee5c9b);color:white;font-size:27px;font-weight:1000;box-shadow:0 5px 0 #ad3d75;touch-action:manipulation}
+.action-controls button:active{transform:translateY(3px);box-shadow:0 2px 0 #ad3d75}
+@media(min-width:700px){.action-controls{right:28px;bottom:26px}}
