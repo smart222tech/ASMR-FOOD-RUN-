@@ -100,6 +100,7 @@ function foodMesh(key) {
     case 'fries': g = new THREE.BoxGeometry(0.22, 0.5, 0.22); break;
     case 'dough': g = new THREE.CylinderGeometry(0.46, 0.46, 0.12, 28); break;
     case 'cherry': g = new THREE.SphereGeometry(0.26, 22, 16); break;
+    case 'apple': g = new THREE.SphereGeometry(0.34, 24, 18); g.scale(1,1.08,1); break;
     default: g = new THREE.BoxGeometry(0.4, 0.4, 0.4);
   }
   const mesh = new THREE.Mesh(g, m);
