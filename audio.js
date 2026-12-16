@@ -10,7 +10,7 @@ gateGood:()=>{tone(660,.1);setTimeout(()=>tone(880,.12),90);},gateBad:()=>tone(1
 win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.2),i*110)),lose:()=>[392,330,262].forEach((f,i)=>setTimeout(()=>tone(f,.22),i*140)),
 step:()=>{tone(92,.055,'triangle',.045);noise(.045,240,.025);},breath:()=>noise(.32,520,.018),
 jump:()=>{noise(.22,1500,.07);tone(460,.16,'triangle',.07);},slide:()=>{noise(.28,850,.065);tone(210,.2,'sine',.04);},
-byKey:(key='bun')=>{const sounds={bun:[180,.1,550],sesame:[240,.08,900],patty:[95,.16,380],chicken:[150,.13,500],cheese:[420,.11,1600],lettuce:[700,.12,2400],tomato:[300,.1,1200],onion:[520,.09,2000],pickle:[900,.08,2600],bacon:[130,.16,700],egg:[260,.13,1100],sauce:[180,.16,600],fries:[600,.1,1800],dough:[210,.12,650],cherry:[760,.09,2200]};const [f,d,cut]=sounds[key]||sounds.bun;noise(d,cut,.1);tone(f,d,'triangle',.06);},
+byKey:(key='bun')=>{const sounds={bun:[180,.1,550],sesame:[240,.08,900],patty:[95,.16,380],chicken:[150,.13,500],cheese:[420,.11,1600],lettuce:[700,.12,2400],tomato:[300,.1,1200],onion:[520,.09,2000],pickle:[900,.08,2600],bacon:[130,.16,700],egg:[260,.13,1100],sauce:[180,.16,600],fries:[600,.1,1800],dough:[210,.12,650],cherry:[760,.09,2200],apple:[820,.14,1800]};const [f,d,cut]=sounds[key]||sounds.bun;noise(d,cut,.1);tone(f,d,'triangle',.06);},
 eatApple:()=>{noise(.15,2100,.11);tone(740,.12,'sine',.07);},eatBurger:()=>{noise(.22,500,.13);tone(145,.18,'triangle',.07);}
 };
 export function unlockAudio(){try{audio();}catch{}}
