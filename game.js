@@ -252,6 +252,8 @@ export class Game {
     this.magnet = 0;
     this.doubleCoins = 0;
     this.invul = 0;
+    this.jumpTimer = 0;
+    this.crouchTimer = 0;
     this.shake = 0;
     this.time = 0;
     this.hudTimer = 0;
@@ -640,6 +642,8 @@ export class Game {
           break;
         case 'obstacle':
           if (near && Math.abs(z) < 0.8 && this.invul <= 0) {
+            if(o.lowbar && this.crouchTimer>0){o.dead=true;break;}
+            if(!o.lowbar && this.jumpTimer>0){o.dead=true;break;}
             o.dead = true;
             this.spawnBurst(o.root, 0xe63946, 10);
             this.hit();
