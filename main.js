@@ -55,6 +55,7 @@ function startLevel(lv) {
   show(null);
   $('#hud').classList.remove('hidden');
   $('#btn-music-live').textContent=state.music?'♫':'♪̸';
+  game.setLanguage(state.lang||'en');
   game.start(lv, ch);
 }
 
