@@ -1,4 +1,5 @@
-import { Game } from './game.js';
+import * as THREE from 'three';
+import { Game, buildCharacter } from './game.js';
 import { CHARACTERS, LEVELS } from './config.js';
 import { freshState, load, save } from './storage.js';
 import { setMusic, setSfx, unlockAudio } from './audio.js';
@@ -7,6 +8,14 @@ const $ = (s) => document.querySelector(s);
 const SCREENS = ['splash', 'menu', 'levels', 'chars', 'settings', 'pause', 'result'];
 const state = load();
 let current = null;
+let previewRenderer=null, previewScene=null, previewCamera=null, previewActor=null, previewClock=0;
+const LANGS={ru:{play:'ИГРАТЬ',chars:'Персонажи',settings:'Настройки',levels:'Выбрать уровень',back:'Назад',sound:'Звуковые эффекты',music:'Музыка',reset:'Сбросить прогресс',choose:'Выбрать персонажа',selected:'Выбран',notEnough:'Недостаточно монет!',language:'Язык'},de:{play:'SPIELEN',chars:'Charaktere',settings:'Einstellungen',levels:'Level wählen',back:'Zurück',sound:'Soundeffekte',music:'Musik',reset:'Fortschritt zurücksetzen',choose:'Charakter wählen',selected:'Gewählt',notEnough:'Nicht genug Münzen!',language:'Sprache'},en:{play:'PLAY',chars:'Characters',settings:'Settings',levels:'Choose level',back:'Back',sound:'Sound effects',music:'Music',reset:'Reset progress',choose:'Choose character',selected:'Selected',notEnough:'Not enough coins!',language:'Language'}};
+state.lang=state.lang||''; state.musicStyle=state.musicStyle||'happy';
+function tr(k){return (LANGS[state.lang]||LANGS.en)[k]||k;}
+function applyLanguage(){document.documentElement.lang=state.lang||'en';document.querySelector('[data-go="levels"]').textContent='▶ '+tr('play');document.querySelector('[data-go="chars"]').textContent='👧 '+tr('chars');document.querySelector('[data-go="settings"]').textContent='⚙️ '+tr('settings');$('#screen-levels h2').textContent=tr('levels');$('#screen-chars h2').textContent=tr('chars');$('#screen-settings h2').textContent=tr('settings');document.querySelectorAll('[data-back]').forEach(b=>b.textContent='← '+tr('back'));$('#tg-sfx').parentElement.firstChild.textContent=tr('sound');$('#tg-music').parentElement.firstChild.textContent=tr('music');$('#btn-reset').textContent=tr('reset');}
+function showLanguage(){const s=document.createElement('section');s.className='screen active';s.id='language-screen';s.innerHTML='<div class="panel"><h2>Choose your language / Sprache / Язык</h2><button class="btn" data-lang="ru">🇷🇺 Русский</button><button class="btn" data-lang="de">🇩🇪 Deutsch</button><button class="btn" data-lang="en">🇬🇧 English</button></div>';document.body.append(s);s.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{state.lang=b.dataset.lang;save(state);s.remove();applyLanguage();renderMenuCoins();show('menu');});}
+function initPreview(){const canvas=$('#character-preview');if(!canvas)return;previewRenderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});previewRenderer.setPixelRatio(Math.min(devicePixelRatio,2));previewRenderer.setSize(220,210,false);previewScene=new THREE.Scene();previewScene.add(new THREE.HemisphereLight(0xffffff,0x92718a,2));const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(3,5,5);previewScene.add(light);previewCamera=new THREE.PerspectiveCamera(35,1,0.1,50);previewCamera.position.set(0,2.1,7);previewCamera.lookAt(0,1.35,0);const tick=()=>{requestAnimationFrame(tick);if(previewActor){previewClock+=.035;const s=Math.sin(previewClock*8);previewActor.root.rotation.y=Math.sin(previewClock*1.1)*.18;previewActor.head.rotation.y=Math.sin(previewClock*2.4)*.16;previewActor.legL.rotation.x=s*.65;previewActor.legR.rotation.x=-s*.65;previewActor.armL.rotation.x=-s*.45;previewActor.armR.rotation.x=s*.45;previewActor.body.position.y=1+Math.abs(s)*.045;previewRenderer.render(previewScene,previewCamera);}};tick();}
+function showPreview(ch){if(!previewRenderer)initPreview();if(previewActor){previewScene.remove(previewActor.root);previewActor.root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}previewActor=buildCharacter(ch);previewScene.add(previewActor.root);}
 
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 
@@ -36,10 +45,11 @@ function startLevel(lv) {
   current = lv;
   unlockAudio();
   setSfx(state.sfx);
-  setMusic(state.music);
+  setMusic(state.music,state.musicStyle);
   const ch = CHARACTERS.find((c) => c.id === state.selectedChar) || CHARACTERS[0];
   show(null);
   $('#hud').classList.remove('hidden');
+  $('#btn-music-live').textContent=state.music?'♫':'♪̸';
   game.start(lv, ch);
 }
 
@@ -116,7 +126,10 @@ function renderLevels() {
 }
 
 function renderChars() {
+  if(!$('#character-preview')){$('#char-list').insertAdjacentHTML('beforebegin',${JSON.stringify(htmlInsert)});}
   $('#chars-coins').textContent = state.coins;
+  $('#character-preview-name').textContent = state.selectedChar || CHARACTERS[0].name;
+  showPreview(CHARACTERS.find(c=>c.id===state.selectedChar)||CHARACTERS[0]);
   $('#chars-msg').textContent = '';
   const list = $('#char-list');
   list.innerHTML = '';
@@ -133,9 +146,11 @@ function renderChars() {
       </div>
       <div class="tag">${owned ? (selected ? '✔ Gewählt' : 'Wählen') : '🪙 ' + c.cost}</div>`;
     btn.addEventListener('click', () => {
+      showPreview(c);
+      $('#character-preview-name').textContent=c.name;
       if (!owned) {
         if (state.coins < c.cost) {
-          $('#chars-msg').textContent = 'Nicht genug Münzen!';
+          $('#chars-msg').textContent = tr('notEnough');
           return;
         }
         state.coins -= c.cost;
@@ -153,6 +168,9 @@ function renderChars() {
 function renderSettings() {
   $('#tg-sfx').checked = state.sfx;
   $('#tg-music').checked = state.music;
+  if(!$('#music-style'))$('#tg-music').insertAdjacentHTML('afterend','<select id="music-style"><option value="happy">😊 Весёлая</option><option value="calm">🌿 Спокойная</option><option value="sad">🌧️ Меланхоличная</option></select><label class="toggle">Язык <select id="language-select"><option value="ru">Русский</option><option value="de">Deutsch</option><option value="en">English</option></select></label>');
+  $('#music-style').value=state.musicStyle;
+  $('#language-select').value=state.lang||'en';
 }
 
 // ---------- Events ----------
@@ -160,7 +178,7 @@ function renderSettings() {
 $('#screen-splash').addEventListener('click', () => {
   unlockAudio();
   renderMenuCoins();
-  show('menu');
+  if(!state.lang){show(null);showLanguage();}else{applyLanguage();renderMenuCoins();show('menu');}
 });
 
 document.querySelectorAll('[data-go]').forEach((b) => {
@@ -196,9 +214,12 @@ $('#tg-sfx').addEventListener('change', (e) => {
 });
 $('#tg-music').addEventListener('change', (e) => {
   state.music = e.target.checked;
-  setMusic(state.music);
+  setMusic(state.music,state.musicStyle);
   save(state);
 });
+$('#music-style').addEventListener('change',e=>{state.musicStyle=e.target.value;setMusic(state.music,state.musicStyle);save(state);});
+$('#language-select').addEventListener('change',e=>{state.lang=e.target.value;save(state);applyLanguage();});
+$('#btn-music-live').addEventListener('click',()=>{state.music=!state.music;setMusic(state.music,state.musicStyle);save(state);$('#btn-music-live').textContent=state.music?'♫':'♪̸';});
 $('#btn-reset').addEventListener('click', () => {
   if (!confirm('Gesamten Fortschritt wirklich löschen?')) return;
   const keep = { sfx: state.sfx, music: state.music };
