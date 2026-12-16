@@ -110,12 +110,13 @@ function coinGeo() {
   return new THREE.CylinderGeometry(0.34, 0.34, 0.08, 24).rotateX(Math.PI / 2);
 }
 
-function buildCharacter(ch) {
+export function buildCharacter(ch) {
   const root = new THREE.Group();
   const skin = std(0xffd7b5, { roughness: 0.6 });
   const shirt = std(ch.shirt, { roughness: 0.5 });
   const hair = std(ch.hair, { roughness: 0.7 });
-  const pants = std(0x3d405b);
+  const pants = std(ch.pants || 0x3d405b);
+  const shoeMat=std(ch.shoes||0xffffff);
 
   const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.5, 6, 14), shirt);
   body.position.y = 1.0;
@@ -133,11 +134,12 @@ function buildCharacter(ch) {
   eyeL.position.set(-0.13, 0.02, 0.33);
   const eyeR = eyeL.clone();
   eyeR.position.x = 0.13;
-  const tail = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), hair);
+  const tail = new THREE.Mesh(new THREE.SphereGeometry(ch.hairStyle==='bun'?0.25:0.2, 14, 10), hair);
   tail.position.set(0, 0.1, -0.36);
-  tail.scale.set(1, 1.3, 1);
+  tail.scale.set(ch.hairStyle==='long'?1.25:1, ch.hairStyle==='bun'?1.1:1.3, 1);
   head.add(face, hairCap, eyeL, eyeR, tail);
 
+  if(ch.hairStyle==='fringe'){const fringe=new THREE.Mesh(new THREE.SphereGeometry(.22,16,10),hair);fringe.scale.set(1.6,.45,.65);fringe.position.set(0,.19,.3);head.add(fringe);}
   if (ch.hat) {
     const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 0.55, 16), std(0xffffff));
     hat.position.y = 0.62 + 0.27;
@@ -150,6 +152,7 @@ function buildCharacter(ch) {
     const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.36, 4, 10), pants);
     leg.position.y = -0.3;
     pivot.add(leg);
+    const shoe=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8),shoeMat);shoe.scale.set(1,.65,1.5);shoe.position.set(0,-.55,.09);pivot.add(shoe);
     return pivot;
   };
   const mkArm = (x) => {
@@ -332,6 +335,8 @@ export class Game {
     p.armL.rotation.x = -s * 0.6;
     p.armR.rotation.x = s * 0.6;
     p.body.position.y = 1.0 + Math.abs(s) * 0.07;
+    p.head.rotation.y=Math.sin(this.time*2.2)*.12;
+    p.head.rotation.z=Math.sin(this.time*1.7)*.035;
     p.root.visible = this.invul <= 0 || Math.floor(this.time * 18) % 2 === 0;
   }
 
