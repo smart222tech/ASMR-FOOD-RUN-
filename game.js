@@ -112,7 +112,7 @@ function coinGeo() {
 
 export function buildCharacter(ch) {
   const root = new THREE.Group();
-  const skin = std(0xffd7b5, { roughness: 0.6 });
+  const skin = std(ch.skin ?? 0xffd7b5, { roughness: 0.6 });
   const shirt = std(ch.shirt, { roughness: 0.5 });
   const hair = std(ch.hair, { roughness: 0.7 });
   const pants = std(ch.pants || 0x3d405b);
@@ -129,7 +129,7 @@ export function buildCharacter(ch) {
     hair,
   );
   hairCap.position.y = 0.03;
-  const eyeMat = std(0x1b1b2f);
+  const eyeMat = std(ch.eyes ?? 0x1b1b2f);
   const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), eyeMat);
   eyeL.position.set(-0.13, 0.02, 0.33);
   const eyeR = eyeL.clone();
@@ -168,7 +168,7 @@ export function buildCharacter(ch) {
   const legR = mkLeg(0.16);
   const armL = mkArm(-0.42);
   const armR = mkArm(0.42);
-  const stackGroup = new THREE.Group();
+  const stackGroup = new THREE.Group();\n  stackGroup.position.set(0.95, -1.05, -0.3);
 
   root.add(body, head, legL, legR, armL, armR, stackGroup);
   root.traverse((c) => { if (c.isMesh) c.castShadow = true; });
@@ -303,7 +303,7 @@ export class Game {
       if (this.powerTimer <= 0) this.power = null;
       this.shield = Math.max(0, this.shield - dt);
       this.magnet = Math.max(0, this.magnet - dt);
-      this.doubleCoins = Math.max(0, this.doubleCoins - dt);
+      this.doubleCoins = Math.max(0, this.doubleCoins - dt);\n      this.jumpTimer = Math.max(0, this.jumpTimer - dt);\n      this.crouchTimer = Math.max(0, this.crouchTimer - dt);
       this.spawnUpTo(this.dist + SPAWN_AHEAD);
       this.checkCollisions();
     }
@@ -326,9 +326,9 @@ export class Game {
     const p = this.player;
     if (!p) return;
     const running = this.state === 'running';
-    p.root.position.x = this.px;
+    p.root.position.x = this.px;\n    p.root.position.y = this.jumpTimer > 0 ? Math.sin((1-this.jumpTimer/0.72)*Math.PI)*1.45 : 0;\n    p.root.scale.y = this.crouchTimer > 0 ? 0.58 : 1;
     p.root.rotation.z = -(this.tx - this.px) * 0.12;
-    p.t += dt * (running ? this.speed * 0.6 : 1.5);
+    p.t += dt * (running ? this.speed * 0.6 : 1.5);\n    if(running){p.stepTimer=(p.stepTimer||0)-dt;if(p.stepTimer<=0){sfx.step?.();p.stepTimer=.34;}p.breathTimer=(p.breathTimer||0)-dt;if(p.breathTimer<=0){sfx.breath?.();p.breathTimer=2.8;}}
     const s = Math.sin(p.t);
     p.legL.rotation.x = s * 0.8;
     p.legR.rotation.x = -s * 0.8;
@@ -503,7 +503,7 @@ export class Game {
     }
   }
 
-  crateRow(D) {
+  lowBarrier(D){const lane=Math.floor(Math.random()*3);const o=this.makeObj('obstacle',D,LANE_X[lane]);o.lowbar=true;const bar=new THREE.Mesh(new THREE.BoxGeometry(1.7,.32,.35),std(0xff7b54,{emissive:0x552211}));bar.position.y=1.35;bar.castShadow=true;o.root.add(bar);for(const x of [-.72,.72]){const post=new THREE.Mesh(new THREE.BoxGeometry(.12,1.35,.14),std(0xffd166));post.position.set(x,.67,0);o.root.add(post);}}\n\n  crateRow(D) {
     const count = Math.random() < 0.5 ? 1 : 2;
     const lanes = shuffle([0, 1, 2]).slice(0, count);
     const tex = labelTexture('⚠', 0xff4d6d);
@@ -904,7 +904,7 @@ export class Game {
   resume() { if (this.state === 'paused') this.state = 'running'; }
   stop() { this.state = 'idle'; }
 
-  changeLane(dir) {
+  jump(){if(this.state!=='running'||this.jumpTimer>0||this.crouchTimer>0)return;this.jumpTimer=.72;sfx.jump?.();}\n  crouch(){if(this.state!=='running'||this.crouchTimer>0||this.jumpTimer>0)return;this.crouchTimer=.85;sfx.slide?.();}\n\n  changeLane(dir) {
     if (this.state !== 'running') return;
     const n = THREE.MathUtils.clamp(this.lane + dir, 0, 2);
     if (n === this.lane) return;
