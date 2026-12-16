@@ -4,7 +4,7 @@ import { INGREDIENTS, THEMES } from './config.js';
 import { Effects } from './effects.js';
 
 const LANE_X = [-2.1, 0, 2.1];
-const MAX_STACK = 14;
+const MAX_STACK = 22;
 const SPAWN_AHEAD = 90;
 const STACK_BASE_Y = 2.5;
 const STACK_STEP = 0.34;
@@ -84,12 +84,18 @@ function foodMesh(key) {
   const m = std(d.color, { roughness: 0.3 });
   let g;
   switch (d.geo) {
-    case 'bun': g = new THREE.SphereGeometry(0.42, 22, 14); g.scale(1, 0.6, 1); break;
-    case 'patty': g = new THREE.CylinderGeometry(0.38, 0.38, 0.2, 24); break;
-    case 'cheese': g = new THREE.BoxGeometry(0.66, 0.12, 0.66); break;
-    case 'lettuce': g = new THREE.DodecahedronGeometry(0.36, 0); break;
-    case 'tomato': g = new THREE.SphereGeometry(0.3, 22, 16); break;
-    case 'onion': g = new THREE.IcosahedronGeometry(0.28, 1); break;
+    case 'bun': g = new THREE.SphereGeometry(0.46, 28, 18); g.scale(1, 0.58, 1); break;
+    case 'sesame': g = new THREE.SphereGeometry(0.46, 28, 18); g.scale(1, 0.58, 1); break;
+    case 'patty': g = new THREE.CylinderGeometry(0.43, 0.43, 0.22, 32); break;
+    case 'chicken': g = new THREE.CylinderGeometry(0.42, 0.38, 0.25, 24); break;
+    case 'cheese': g = new THREE.BoxGeometry(0.72, 0.1, 0.72); break;
+    case 'lettuce': g = new THREE.DodecahedronGeometry(0.4, 1); g.scale(1.2, 0.25, 1.15); break;
+    case 'tomato': g = new THREE.CylinderGeometry(0.34, 0.34, 0.12, 28); break;
+    case 'onion': g = new THREE.TorusGeometry(0.24, 0.07, 8, 24); break;
+    case 'pickle': g = new THREE.CapsuleGeometry(0.12, 0.42, 4, 10); break;
+    case 'bacon': g = new THREE.BoxGeometry(0.62, 0.1, 0.3); break;
+    case 'egg': g = new THREE.SphereGeometry(0.34, 24, 16); g.scale(1.15, 0.22, 0.9); break;
+    case 'sauce': g = new THREE.CylinderGeometry(0.36, 0.36, 0.07, 28); break;
     case 'fries': g = new THREE.BoxGeometry(0.22, 0.5, 0.22); break;
     case 'dough': g = new THREE.CylinderGeometry(0.46, 0.46, 0.12, 28); break;
     case 'cherry': g = new THREE.SphereGeometry(0.26, 22, 16); break;
@@ -340,9 +346,11 @@ export class Game {
     this.stack.forEach((it, i) => {
       const g = it.g;
       const ty = STACK_BASE_Y + i * STACK_STEP;
+      const wobble = Math.min(0.16, this.stack.length * 0.006);
       g.position.y += (ty - g.position.y) * Math.min(1, dt * 14);
       g.position.x = Math.sin(this.time * 5 + i) * 0.04;
       g.rotation.y = Math.sin(this.time * 3 + i * 0.7) * 0.12;
+      g.rotation.z = Math.sin(this.time * 5 + i * 0.9) * wobble;
       if (g.userData.grow < 1) {
         g.userData.grow = Math.min(1, g.userData.grow + dt * 4);
         g.scale.setScalar(Math.max(0.01, easeOutBack(g.userData.grow)));
@@ -504,10 +512,20 @@ export class Game {
       post.castShadow = true;
       o.root.add(post);
     }
-    const banner = new THREE.Mesh(new THREE.BoxGeometry(7.8, 1.1, 0.25), std(0xffffff, { map: checkerTex() }));
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(5.8, 1.05, 1.25), std(0xe98a55));
+    counter.position.set(0, 0.55, -1.2); counter.castShadow = true; o.root.add(counter);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(6.1, 0.18, 1.4), std(0xffd69a));
+    top.position.set(0, 1.16, -1.2); top.castShadow = true; o.root.add(top);
+    const banner = new THREE.Mesh(new THREE.BoxGeometry(7.8, 1.1, 0.25), std(0xffffff, { map: labelTexture('ORDER READY!', 0xff5c91) }));
     banner.position.set(0, 4.0, 0);
     banner.castShadow = true;
     o.root.add(banner);
+    const customer = new THREE.Group();
+    const skin = std(0xffd7b5), clothes = std(0x5b70c9);
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.48,0.65,5,12),clothes); torso.position.set(0,1.9,-1.7);
+    const face = new THREE.Mesh(new THREE.SphereGeometry(0.42,20,16),skin); face.position.set(0,2.85,-1.7);
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.44,20,12,0,Math.PI*2,0,Math.PI*0.55),std(0x49302a)); hair.position.set(0,2.95,-1.7);
+    customer.add(torso,face,hair); o.root.add(customer);
   }
 
   spawnProp(D) {
@@ -683,8 +701,8 @@ export class Game {
   summary(won) {
     const n = this.stack.length;
     const unique = new Set(this.stack.map((s) => s.key)).size;
-    const stars = won ? (n >= 8 && unique >= 3 ? 3 : n >= 4 ? 2 : 1) : 0;
-    const prefix = n >= 10 ? 'Mega' : n >= 6 ? 'Deluxe' : n >= 3 ? 'Classic' : 'Snack';
+    const stars = won ? (n >= 12 && unique >= 5 ? 3 : n >= 6 && unique >= 3 ? 2 : 1) : 0;
+    const prefix = n >= 16 ? 'ULTIMATE' : n >= 11 ? 'MEGA' : n >= 7 ? 'DELUXE' : n >= 3 ? 'CLASSIC' : 'MINI';
     return {
       won,
       levelId: this.level.id,
