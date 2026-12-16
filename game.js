@@ -901,6 +901,8 @@ export class Game {
     this.shield = 0;
     this.magnet = 0;
     this.doubleCoins = 0;
+    this.jumpTimer = 0;
+    this.crouchTimer = 0;
     this.invul = 0;
     this.shake = 0;
     this.nextD = 14;
