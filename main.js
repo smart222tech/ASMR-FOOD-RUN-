@@ -38,11 +38,11 @@ function updateHud(d) {
   $('#hud-score').textContent = '⭐ ' + d.score;
   $('#hud-coins').textContent = '🪙 ' + d.coins;
   $('#hud-lives').textContent = '❤️'.repeat(d.lives) + '🖤'.repeat(3 - d.lives);
-  $('#hud-stack').textContent = `🍔 Burger-Stack: ${d.stack} / 22`;
+  $('#hud-stack').textContent = `🍔 ${tr('stack')}: ${d.stack} / 22`;
 }
 
 function renderMenuCoins() {
-  $('#menu-coins').textContent = `🪙 ${state.coins} Münzen`;
+  $('#menu-coins').textContent = `🪙 ${state.coins} ${tr('coins')}`;
 }
 
 function startLevel(lv) {
@@ -50,7 +50,7 @@ function startLevel(lv) {
   unlockAudio();
   setSfx(state.sfx);
   setMusic(state.music,state.musicStyle);
-  const ch = CHARACTERS.find((c) => c.id === state.selectedChar) || CHARACTERS[0];
+  const base = CHARACTERS.find((c) => c.id === state.selectedChar) || CHARACTERS[0];\n  const ch = {...base,...(state.customChars?.[base.id]||{})};
   show(null);
   $('#hud').classList.remove('hidden');
   $('#btn-music-live').textContent=state.music?'♫':'♪̸';
@@ -130,10 +130,10 @@ function renderLevels() {
 }
 
 function renderChars() {
-  if(!$('#character-preview')){$('#char-list').insertAdjacentHTML('beforebegin','<div class="character-showcase"><canvas id="character-preview"></canvas><div id="character-preview-name">Mia</div></div>');}
+  if(!$('#character-preview')){$('#char-list').insertAdjacentHTML('beforebegin','<div class="character-layout"><div class="char-list-scroll" id="char-list-inner"></div><div class="character-showcase"><canvas id="character-preview"></canvas><div id="character-preview-name">Mia</div><div id="char-editor"></div></div></div>');const old=$('#char-list');$('#char-list-inner').appendChild(old);old.id='char-list';}
   $('#chars-coins').textContent = state.coins;
-  $('#character-preview-name').textContent = state.selectedChar || CHARACTERS[0].name;
-  showPreview(CHARACTERS.find(c=>c.id===state.selectedChar)||CHARACTERS[0]);
+  $('#character-preview-name').textContent = state.customChars?.[state.selectedChar]?.name || (CHARACTERS.find(c=>c.id===state.selectedChar)||CHARACTERS[0]).name;
+  showPreview({...CHARACTERS.find(c=>c.id===state.selectedChar)||CHARACTERS[0],...(state.customChars?.[state.selectedChar]||{})});\n  renderCharacterEditor();
   $('#chars-msg').textContent = '';
   const list = $('#char-list');
   list.innerHTML = '';
@@ -169,7 +169,7 @@ function renderChars() {
   }
 }
 
-function renderSettings() {
+function renderCharacterEditor(){const c=CHARACTERS.find(x=>x.id===state.selectedChar)||CHARACTERS[0];const custom=state.customChars?.[c.id]||{};const el=$('#char-editor');if(!el)return;el.innerHTML=`<h3>Настроить героиню</h3><label>Имя <input id="edit-name" maxlength="14" value="${custom.name||c.name}"></label><label>Цвет волос <input id="edit-hair" type="color" value="#${(custom.hair??c.hair).toString(16).padStart(6,'0')}"></label><label>Цвет кожи <input id="edit-skin" type="color" value="#${(custom.skin??0xffd7b5).toString(16).padStart(6,'0')}"></label><label>Цвет глаз <input id="edit-eyes" type="color" value="#${(custom.eyes??0x1b1b2f).toString(16).padStart(6,'0')}"></label><label>Одежда <input id="edit-shirt" type="color" value="#${(custom.shirt??c.shirt).toString(16).padStart(6,'0')}"></label><label>Причёска <select id="edit-style"><option value="long">Длинные</option><option value="bun">Пучок</option><option value="fringe">Чёлка</option></select></label><button class="btn" id="save-character">Сохранить образ</button>`;$('#edit-style').value=custom.hairStyle||c.hairStyle;$('#save-character').onclick=()=>{state.customChars=state.customChars||{};const cv=n=>parseInt(n.replace('#',''),16);state.customChars[c.id]={name:$('#edit-name').value.trim()||c.name,hair:cv($('#edit-hair').value),skin:cv($('#edit-skin').value),eyes:cv($('#edit-eyes').value),shirt:cv($('#edit-shirt').value),hairStyle:$('#edit-style').value};save(state);renderChars();};}\n\nfunction renderSettings() {
   $('#tg-sfx').checked = state.sfx;
   $('#tg-music').checked = state.music;
   $('#music-style').value=state.musicStyle;
@@ -221,7 +221,7 @@ $('#tg-music').addEventListener('change', (e) => {
   save(state);
 });
 $('#music-style').addEventListener('change',e=>{state.musicStyle=e.target.value;setMusic(state.music,state.musicStyle);save(state);});
-$('#language-select').addEventListener('change',e=>{state.lang=e.target.value;save(state);applyLanguage();});
+$('#language-select').addEventListener('change',e=>{state.lang=e.target.value;save(state);applyLanguage();renderLevels();renderChars();renderSettings();});
 $('#btn-music-live').addEventListener('click',()=>{state.music=!state.music;setMusic(state.music,state.musicStyle);save(state);$('#btn-music-live').textContent=state.music?'♫':'♪̸';});
 $('#btn-reset').addEventListener('click', () => {
   if (!confirm('Gesamten Fortschritt wirklich löschen?')) return;
