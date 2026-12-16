@@ -127,8 +127,8 @@ function renderLevels() {
       <div>
         <div class="card-title">${lv.id}. ${levelName(lv)}</div>
         <div class="card-sub">${open
-          ? `Bestwert: ${state.best[lv.id] || 0} · ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`
-          : `🔒 Schaffe Level ${i} zum Freischalten`}</div>
+          ? `${tr('best')}: ${state.best[lv.id] || 0} · ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`
+          : `🔒 ${tr('unlock')} ${i} ${tr('levels')}`}</div>
       </div>`;
     btn.addEventListener('click', () => startLevel(lv));
     list.appendChild(btn);
@@ -155,7 +155,7 @@ function renderChars() {
         <div class="card-title">${state.customChars?.[c.id]?.name||c.name}</div>
         <div class="card-sub">${characterDescription(c)}</div>
       </div>
-      <div class="tag">${owned ? (selected ? '✔ Gewählt' : 'Wählen') : '🪙 ' + c.cost}</div>`;
+      <div class="tag">${owned ? (selected ? '✔ '+tr('selected') : tr('choose')) : '🪙 ' + c.cost}</div>`;
     btn.addEventListener('click', () => {
       showPreview({...c,...(state.customChars?.[c.id]||{})});
       $('#character-preview-name').textContent=state.customChars?.[c.id]?.name||c.name;
