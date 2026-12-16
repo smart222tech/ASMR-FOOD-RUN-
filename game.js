@@ -687,12 +687,12 @@ export class Game {
     if (this.combo >= 3 && this.combo % 3 === 0) {
       this.score += 30;
       this.coins += 5;
-      this.popupPlayer(`🔥 x${this.combo} COMBO! +5 🪙`, '#ff9f1c');
+      this.popupPlayer(`🔥 x${this.combo} ${this.msg('combo')} +5 🪙`, '#ff9f1c');
       sfx.coin();
     }
     if (this.stack.length >= MAX_STACK) {
       this.score += 5;
-      this.popupPlayer('MAX', '#ffd166');
+      this.popupPlayer(this.msg('max'), '#ffd166');
       return;
     }
     this.addItem(key);
@@ -744,7 +744,7 @@ export class Game {
     if (this.shield > 0) {
       this.shield = 0;
       this.invul = 1.2;
-      this.popupPlayer("🛡️ SHIELD SAVED YOU!", "#42c8ff");
+      this.popupPlayer('🛡️ '+this.msg('shield'), '#42c8ff');
       sfx.gateGood();
       return;
     }
@@ -755,7 +755,7 @@ export class Game {
     sfx.hit();
     if (this.stack.length > 0) {
       this.removeTop(1);
-      this.popupPlayer('Autsch! −1', '#ff6b6b');
+      this.popupPlayer(this.msg('ouch'), '#ff6b6b');
     } else {
       this.lives -= 1;
       this.popupPlayer('−1 ❤️', '#ff6b6b');
@@ -918,6 +918,7 @@ export class Game {
   }
 
   setLanguage(lang){this.lang=['ru','de','en'].includes(lang)?lang:'en';}
+  msg(key){const t={ru:{combo:'КОМБО!',max:'МАКСИМУМ',shield:'ЩИТ СПАС!',ouch:'Ай! −1',stack:'Слои',bad:'−1 слой',bad2:'−2 слоя'},de:{combo:'KOMBO!',max:'MAX',shield:'SCHILD RETTET!',ouch:'Autsch! −1',stack:'Stapel',bad:'−1 Stapel',bad2:'−2 Stapel'},en:{combo:'COMBO!',max:'MAX',shield:'SHIELD SAVED YOU!',ouch:'Ouch! −1',stack:'Stack',bad:'−1 stack',bad2:'−2 stacks'}};return t[this.lang]?.[key]||t.en[key]||key;}
 
   pause() { if (this.state === 'running') this.state = 'paused'; }
   resume() { if (this.state === 'paused') this.state = 'running'; }
