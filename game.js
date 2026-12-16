@@ -9,6 +9,7 @@ const SPAWN_AHEAD = 90;
 const STACK_BASE_Y = 2.5;
 const STACK_STEP = 0.34;
 const PROP_COLORS = [0xff6fb1, 0x7bdff2, 0xb2f7ef, 0xffd166, 0xc77dff];
+const FOOD_NAMES={ru:{bun:'Булочка',sesame:'Булочка с кунжутом',patty:'Котлета',chicken:'Курица',cheese:'Сыр',lettuce:'Салат',tomato:'Помидор',onion:'Лук',pickle:'Огурчик',bacon:'Бекон',egg:'Яйцо',sauce:'Соус',fries:'Картошка фри',dough:'Тесто',cherry:'Вишня'},de:{bun:'Burgerbrötchen',sesame:'Sesambrötchen',patty:'Rindfleisch',chicken:'Hähnchen',cheese:'Käse',lettuce:'Salat',tomato:'Tomate',onion:'Zwiebel',pickle:'Gewürzgurke',bacon:'Bacon',egg:'Spiegelei',sauce:'Soße',fries:'Pommes',dough:'Teig',cherry:'Kirsche'},en:{bun:'Bun',sesame:'Sesame bun',patty:'Patty',chicken:'Chicken',cheese:'Cheese',lettuce:'Lettuce',tomato:'Tomato',onion:'Onion',pickle:'Pickle',bacon:'Bacon',egg:'Egg',sauce:'Sauce',fries:'Fries',dough:'Dough',cherry:'Cherry'}};
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -529,7 +530,7 @@ export class Game {
   gate(D) {
     const pool = THEMES[this.level.theme].pool;
     const ing = pick(pool);
-    const name = INGREDIENTS[ing].name;
+    const name = (FOOD_NAMES[this.lang]||FOOD_NAMES.en)[ing]||INGREDIENTS[ing].name;
     const goods = [
       { label: `+2 ${name}`, delta: 2, item: ing, good: true },
       { label: `+1 ${name}`, delta: 1, item: ing, good: true },
@@ -694,7 +695,7 @@ export class Game {
     }
     this.addItem(key);
     this.score += 10;
-    this.popupPlayer(`+ ${INGREDIENTS[key].name}`, '#ffffff');
+    this.popupPlayer(`+ ${(FOOD_NAMES[this.lang]||FOOD_NAMES.en)[key]||INGREDIENTS[key].name}`, '#ffffff');
   }
 
   collectCoin(o) {
@@ -772,7 +773,7 @@ export class Game {
       this.coins += 25;
       this.speed = (this.level.speed || 10) * 1.25;
     }
-    const names = {shield:"SHIELD ON!",magnet:"COIN MAGNET!",double:"DOUBLE COINS!",fever:"BURGER FEVER! +25 🪙"};
+    const names = this.lang==='ru'?{shield:'ЩИТ ЗАЩИЩАЕТ!',magnet:'МАГНИТ МОНЕТ!',double:'ДВОЙНЫЕ МОНЕТЫ!',fever:'БУРГЕР-ФЕВЕР! +25 🪙'}:this.lang==='de'?{shield:'SCHUTZSCHILD!',magnet:'MÜNZMAGNET!',double:'DOPPELTE MÜNZEN!',fever:'BURGER-FIEBER! +25 🪙'}:{shield:'SHIELD ON!',magnet:'COIN MAGNET!',double:'DOUBLE COINS!',fever:'BURGER FEVER! +25 🪙'};
     this.popupPlayer(names[type], "#ffe066");
     sfx.gateGood();
   }
@@ -914,7 +915,7 @@ export class Game {
     this.emitHud();
   }
 
-  pause() { if (this.state === 'running') this.state = 'paused'; }
+  setLanguage(lang){this.lang=['ru','de','en'].includes(lang)?lang:'en';}\n\n  pause() { if (this.state === 'running') this.state = 'paused'; }
   resume() { if (this.state === 'paused') this.state = 'running'; }
   stop() { this.state = 'idle'; }
 
