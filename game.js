@@ -170,6 +170,7 @@ export function buildCharacter(ch) {
   const legR = mkLeg(0.16);
   const armL = mkArm(-0.42);
   const armR = mkArm(0.42);
+  if(ch.outfit==='dress'){const skirt=new THREE.Mesh(new THREE.ConeGeometry(.43,.48,18),shirt);skirt.position.y=.62;root.add(skirt);}
   const stackGroup = new THREE.Group();
   stackGroup.position.set(0.95, -1.05, -0.3);
 
