@@ -152,7 +152,7 @@ function renderChars() {
     btn.innerHTML = `
       <div class="swatch" style="background:${hex(c.shirt)}"></div>
       <div>
-        <div class="card-title">${c.name}</div>
+        <div class="card-title">${state.customChars?.[c.id]?.name||c.name}</div>
         <div class="card-sub">${characterDescription(c)}</div>
       </div>
       <div class="tag">${owned ? (selected ? '✔ Gewählt' : 'Wählen') : '🪙 ' + c.cost}</div>`;
