@@ -13,14 +13,15 @@ export const INGREDIENTS = {
   sauce:{name:"BBQ-Sauce",color:0x9b3d22,geo:"sauce"},
   fries:{name:"Pommes",color:0xffc247,geo:"fries"},
   dough:{name:"Teig",color:0xe9c99a,geo:"dough"},
-  cherry:{name:"Kirsche",color:0xd7264d,geo:"cherry"}
+  cherry:{name:"Kirsche",color:0xd7264d,geo:"cherry"},
+  apple:{name:"Apfel",color:0xe94343,geo:"apple"}
 };
 export const THEMES = {
   burger:{pool:["bun","sesame","patty","chicken","cheese","lettuce","tomato","onion","pickle","bacon","egg","sauce","fries"]},
-  dessert:{pool:["dough","cherry","bun","cheese","egg"]},
-  garden:{pool:["lettuce","tomato","onion","pickle","cherry","cheese"]},
+  dessert:{pool:["dough","cherry","apple","bun","cheese","egg"]},
+  garden:{pool:["lettuce","tomato","onion","pickle","cherry","apple","cheese"]},
   bbq:{pool:["bun","sesame","patty","bacon","cheese","onion","pickle","sauce"]},
-  beach:{pool:["bun","chicken","lettuce","tomato","egg","fries","sauce"]}
+  beach:{pool:["bun","chicken","lettuce","tomato","egg","fries","apple","sauce"]}
 };
 const burger=[0xff9ec4,0xffd6e7], sweet=[0xffc6ff,0xffe6a8], green=[0x8be0b2,0xd4f7a1], bbq=[0xf59a65,0xffcf82], sea=[0x76d7e8,0xb7f3e7];
 export const LEVELS = [
