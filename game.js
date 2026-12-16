@@ -868,6 +868,13 @@ export class Game {
     this.coins = 0;
     this.score = 0;
     this.lives = 3;
+    this.combo = 0;
+    this.comboTimer = 0;
+    this.power = null;
+    this.powerTimer = 0;
+    this.shield = 0;
+    this.magnet = 0;
+    this.doubleCoins = 0;
     this.invul = 0;
     this.shake = 0;
     this.nextD = 14;
