@@ -249,3 +249,5 @@ document.addEventListener('visibilitychange', () => {
 });
 
 renderMenuCoins();
+
+// CI: keep the Android APK workflow in sync with the current game source.
